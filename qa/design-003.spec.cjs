@@ -58,6 +58,15 @@ for (const [name, viewport] of Object.entries(sizes))
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/dashboard");
     await expect(page.getByText("Estás no modo DEMO.")).toBeVisible();
+    const guide = page.getByRole("complementary", { name: "MB-Pro Copilot" });
+    if (viewport.width >= 1190) {
+      await expect(guide).toBeVisible();
+      const side = await guide.boundingBox();
+      const panels = await page.locator(".overview-main").boundingBox();
+      expect(side.x).toBeGreaterThan(panels.x + panels.width);
+    } else {
+      await expect(guide).toBeHidden();
+    }
     await page.evaluate(() => document.fonts.ready);
     expect(
       await page.evaluate(
@@ -98,6 +107,9 @@ for (const status of [
       "Empresa",
     );
     await expect(page.locator(".chart-bars")).toHaveCount(0);
+    await expect(
+      page.getByRole("group", { name: "Indicadores da operação" }),
+    ).not.toContainText(/742\s928|128\s540|99,7%/);
     await expect(page.getByText("DEMO-LIC-001", { exact: true })).toHaveCount(
       0,
     );
@@ -176,6 +188,13 @@ test("dashboard navigation, chart keyboard tooltips, profile and guide work", as
   await expect(
     page.getByRole("dialog", { name: "Perfil e sessão" }),
   ).toContainText("visual@example.test");
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Consultar liberações previstas" })
+    .click();
+  await expect(page.getByRole("log")).toContainText(
+    "As previsões dependem dos dados",
+  );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Abrir guia Copilot" }).click();
   await expect(

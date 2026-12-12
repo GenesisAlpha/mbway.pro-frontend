@@ -22,6 +22,19 @@ for (const route of ["login", "register"])
       await page.evaluate(() => document.fonts.ready);
       await expect(page.locator(".auth-atmosphere")).toBeVisible();
       await expect(
+        page
+          .getByRole("navigation", { name: "Acesso à conta" })
+          .locator('[aria-current="page"]'),
+      ).toHaveAttribute("href", `/${route}`);
+      const scene = await page.locator(".auth-atmosphere").boundingBox();
+      const form = await page.locator(".auth-main").boundingBox();
+      if (name === "mobile") {
+        expect(form.y).toBeGreaterThanOrEqual(scene.y + scene.height);
+      } else {
+        expect(form.x).toBeGreaterThanOrEqual(scene.x + scene.width - 1);
+        expect(form.y).toBeCloseTo(scene.y, 0);
+      }
+      await expect(
         page.getByLabel(route === "login" ? "Email" : "Email profissional", {
           exact: true,
         }),
@@ -33,7 +46,7 @@ for (const route of ["login", "register"])
       ).toBe(true);
       expect(
         await page
-          .locator(".globe-lattice")
+          .locator(".auth-light-current")
           .evaluate((e) => getComputedStyle(e).animationName),
       ).toBe("none");
       if (name === "mobile") {
@@ -76,19 +89,19 @@ test("landscape pauses, resumes and respects reduced motion", async ({
   ).toHaveAttribute("aria-pressed", "true");
   expect(
     await page
-      .locator(".globe-lattice")
+      .locator(".auth-light-current")
       .evaluate((e) => getComputedStyle(e).animationPlayState),
   ).toBe("paused");
   await page.keyboard.press("Enter");
   expect(
     await page
-      .locator(".globe-lattice")
+      .locator(".auth-light-current")
       .evaluate((e) => getComputedStyle(e).animationPlayState),
   ).toBe("running");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(
     await page
-      .locator(".globe-lattice")
+      .locator(".auth-light-current")
       .evaluate((e) => getComputedStyle(e).animationName),
   ).toBe("none");
 });

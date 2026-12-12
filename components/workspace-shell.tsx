@@ -34,8 +34,9 @@ export function WorkspaceShell({
 }) {
   const path = usePathname(),
     router = useRouter();
-  const { profile } = useMerchant(),
+  const { profile, refresh, loading } = useMerchant(),
     state = accountPresentation(profile?.merchant);
+  const overview = !admin && path === "/dashboard";
   const [collapsed, setCollapsed] = useState(false),
     [search, setSearch] = useState(false),
     [query, setQuery] = useState(""),
@@ -58,7 +59,7 @@ export function WorkspaceShell({
   }
   return (
     <div
-      className={`workspace premium-workspace ${admin ? "admin-workspace" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}
+      className={`workspace premium-workspace ${admin ? "admin-workspace" : ""} ${overview ? "workspace-overview" : ""} ${collapsed ? "sidebar-collapsed" : ""}`}
     >
       <a className="skip-link" href="#workspace-content">
         Saltar para o conteúdo
@@ -92,7 +93,9 @@ export function WorkspaceShell({
               aria-current={path === href ? "page" : undefined}
             >
               <Icon name={icon} size={19} />
-              <span>{label}</span>
+              <span>
+                {overview && href === "/dashboard" ? "Dashboard" : label}
+              </span>
               {path === href && <i />}
             </Link>
           ))}
@@ -121,14 +124,39 @@ export function WorkspaceShell({
       </aside>
       <div className="workspace-area">
         <header className="workspace-topbar">
-          <div className="workspace-breadcrumb">
-            <Link href="/">MBWAY.PRO</Link>
-            <span>/</span>
-            <strong>
-              {links.find(([href]) => href === path)?.[2] ?? "Área de trabalho"}
-            </strong>
-          </div>
+          {overview ? (
+            <div className="overview-greeting">
+              <h1>
+                {profile?.merchant
+                  ? `Bom dia, ${profile.merchant.company_name || profile.merchant.display_name || "bem-vindo"}`
+                  : "Dashboard"}
+              </h1>
+              <p>Aqui está o resumo da tua operação.</p>
+            </div>
+          ) : (
+            <div className="workspace-breadcrumb">
+              <Link href="/">MBWAY.PRO</Link>
+              <span>/</span>
+              <strong>
+                {links.find(([href]) => href === path)?.[2] ??
+                  "Área de trabalho"}
+              </strong>
+            </div>
+          )}
           <div className="workspace-tools">
+            {overview && (
+              <Tooltip label="Atualizar">
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Atualizar"
+                  disabled={loading}
+                  onClick={refresh}
+                >
+                  <Icon name="refresh" size={18} />
+                </button>
+              </Tooltip>
+            )}
             <Tooltip label="Navegar na plataforma">
               <button
                 className="icon-button"

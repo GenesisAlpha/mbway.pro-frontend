@@ -15,9 +15,17 @@ const allChecks = [
   ["Login", site, "/login", 200, async r => {
     const html = await r.text();
     assert.ok(html.includes("<form"), "Formulário ausente.");
-    if (verifyPublishedDesign) assert.ok(html.includes("premium-auth"), "Versão DESIGN-003 ainda não servida.");
+    if (verifyPublishedDesign) {
+      assert.ok(html.includes("auth-composition") && html.includes("Bem-vindo de volta"), "O login ainda serve a composição anterior.");
+    }
   }],
-  ["Registo", site, "/register", 200, async r => assert.ok((await r.text()).includes("<form"), "Formulário ausente.")],
+  ["Registo", site, "/register", 200, async r => {
+    const html = await r.text();
+    assert.ok(html.includes("<form"), "Formulário ausente.");
+    if (verifyPublishedDesign) {
+      assert.ok(html.includes("auth-composition") && html.includes("Etapas do registo"), "O registo ainda serve a composição anterior.");
+    }
+  }],
   ["Catálogo no site", site, "/api/plans", 200, async r => {
     assert.ok((await r.json()).data.plans.length > 0, "O site não recebeu planos.");
   }],
