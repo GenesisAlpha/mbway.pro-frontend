@@ -511,6 +511,7 @@
 
 @media (max-width: 1000px) {
   .public-landing[data-season="christmas"] .landing-hero::before {
+    background-position: center, center;
     background-size: auto, cover;
   }
 }
