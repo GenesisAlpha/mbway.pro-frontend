@@ -193,7 +193,7 @@ test("auth forms retain request contracts; synthetic requests only", async ({
     .getByLabel("Palavra-passe", { exact: true })
     .fill("synthetic-password");
   await page
-    .getByRole("button", { name: "Entrar na plataforma", exact: true })
+    .getByRole("button", { name: "Entrar na conta", exact: true })
     .click();
   await expect(
     page

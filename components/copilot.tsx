@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Icon } from "./ui/icon";
@@ -38,6 +38,14 @@ const topics = [
       "Consulta a documentação e o estado das chaves API. As funcionalidades são disponibilizadas segundo as permissões confirmadas pela plataforma. Este guia não gera credenciais nem executa operações.",
   },
   {
+    id: "releases",
+    label: "Liberações previstas",
+    icon: "chart",
+    href: "/dashboard/releases",
+    answer:
+      "Consulta a página Liberações previstas. As previsões dependem dos dados disponibilizados pela plataforma para a tua conta.",
+  },
+  {
     id: "support",
     label: "Contactar suporte",
     icon: "support",
@@ -47,6 +55,12 @@ const topics = [
   },
 ];
 type Message = { id: string; question: string; answer: string; href: string };
+type GuideRequest = { topic?: string; query?: string };
+
+function showGuide(detail?: GuideRequest) {
+  window.dispatchEvent(new CustomEvent("mbpro:copilot", { detail }));
+}
+
 export function Copilot() {
   const path = usePathname(),
     { profile } = useMerchant(),
@@ -59,14 +73,30 @@ export function Copilot() {
     trigger = useRef<HTMLButtonElement>(null),
     source = useRef<HTMLElement | null>(null),
     latest = useRef<HTMLDivElement>(null);
+  const select = useCallback((topic: (typeof topics)[number]) => {
+    setMessages((m) => [
+      ...m,
+      {
+        id: `${Date.now()}-${m.length}`,
+        question: topic.label,
+        answer: topic.answer,
+        href: topic.href,
+      },
+    ]);
+    setQuery("");
+  }, []);
   useEffect(() => {
-    const show = () => {
+    const show = (event: Event) => {
       source.current = document.activeElement as HTMLElement;
+      const request = (event as CustomEvent<GuideRequest | undefined>).detail;
+      const topic = topics.find((item) => item.id === request?.topic);
+      if (topic) select(topic);
+      if (request?.query !== undefined) setQuery(request.query);
       setOpen(true);
     };
     window.addEventListener("mbpro:copilot", show);
     return () => window.removeEventListener("mbpro:copilot", show);
-  }, []);
+  }, [select]);
   useEffect(() => {
     if (open) panel.current?.focus();
   }, [open]);
@@ -97,18 +127,6 @@ export function Copilot() {
     .filter((t) =>
       `${t.label} ${t.answer}`.toLowerCase().includes(query.toLowerCase()),
     );
-  function select(topic: (typeof topics)[number]) {
-    setMessages((m) => [
-      ...m,
-      {
-        id: `${Date.now()}-${m.length}`,
-        question: topic.label,
-        answer: topic.answer,
-        href: topic.href,
-      },
-    ]);
-    setQuery("");
-  }
   return (
     <>
       <button
@@ -255,9 +273,70 @@ export function OpenCopilot({
     <button
       className={className}
       aria-label={label}
-      onClick={() => window.dispatchEvent(new Event("mbpro:copilot"))}
+      onClick={() => showGuide()}
     >
       {children}
     </button>
+  );
+}
+
+const overviewTopics = [
+  ["licenses", "Escolher a melhor licença"],
+  ["activation", "Acompanhar a minha ativação"],
+  ["integration", "Integrar a API no meu website"],
+  ["releases", "Consultar liberações previstas"],
+];
+
+export function CopilotOverview() {
+  return (
+    <aside className="overview-guide" aria-labelledby="overview-guide-title">
+      <header>
+        <span className="copilot-emblem">
+          <Icon name="sparkle" size={24} />
+        </span>
+        <div>
+          <h2 id="overview-guide-title">MB-Pro Copilot</h2>
+          <p>O teu guia da plataforma</p>
+        </div>
+      </header>
+      <p className="overview-guide-welcome">Olá! Como posso ajudar-te hoje?</p>
+      <div className="overview-guide-topics">
+        {overviewTopics.map(([topic, label]) => (
+          <button
+            key={topic}
+            type="button"
+            onClick={() => showGuide({ topic })}
+          >
+            <Icon
+              name={topics.find((item) => item.id === topic)?.icon ?? "sparkle"}
+              size={17}
+            />
+            <span>{label}</span>
+            <Icon name="arrow" size={14} />
+          </button>
+        ))}
+      </div>
+      <form
+        className="overview-guide-search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const query = new FormData(event.currentTarget).get("query");
+          showGuide({ query: typeof query === "string" ? query.trim() : "" });
+        }}
+      >
+        <label className="sr-only" htmlFor="overview-guide-search">
+          Pesquisar temas no Copilot
+        </label>
+        <input
+          id="overview-guide-search"
+          name="query"
+          type="search"
+          placeholder="Procura um tema…"
+        />
+        <button type="submit" aria-label="Pesquisar no Copilot">
+          <Icon name="arrow" size={17} />
+        </button>
+      </form>
+    </aside>
   );
 }

@@ -68,7 +68,7 @@ export default function LoginForm() {
         </div>
       )}
       <Button className="full" busy={busy} type="submit">
-        {busy ? "A entrar…" : "Entrar na plataforma"}
+        {busy ? "A entrar…" : "Entrar na conta"}
         <Icon name="arrow" size={17} />
       </Button>
       <p className="auth-session-note">

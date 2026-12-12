@@ -12,12 +12,14 @@ import {
   Card,
   EmptyState,
   ErrorState,
+  Progress,
   Skeleton,
   Toast,
 } from "@/components/ui/primitives";
 import { Icon } from "@/components/ui/icon";
 import { OperationChart } from "@/components/operation-chart";
 import { BrandMark } from "@/components/brand";
+import { CopilotOverview } from "@/components/copilot";
 const demoLicenses: License[] = [
   {
     id: "demo-1",
@@ -82,62 +84,20 @@ export default function DashboardPage() {
     );
   return (
     <main className="premium-dashboard">
-      <header className="dashboard-heading">
-        <div>
-          <span className="eyebrow">A TUA OPERAÇÃO, NUM SÓ LUGAR</span>
-          <h1>
-            Bom dia,{" "}
-            {merchant?.company_name || merchant?.display_name || "bem-vindo"}
-          </h1>
-          <p>Aqui tens a visão da tua conta e os próximos passos.</p>
+      {state.demo && (
+        <div className="overview-demo-notice">
+          <Badge tone="demo">DEMO</Badge>
+          <div>
+            <strong>Estás no modo DEMO.</strong> Os valores e operações
+            apresentados são ilustrativos.
+          </div>
         </div>
-        <Button variant="light" onClick={refresh}>
-          <Icon name="refresh" size={16} />
-          Atualizar
-        </Button>
-      </header>
+      )}
       <div
-        className={`account-notice ${state.restricted ? "notice-restricted" : ""}`}
+        className="metric-grid"
+        role="group"
+        aria-label="Indicadores da operação"
       >
-        <span>
-          <Icon
-            name={state.demo ? "layers" : state.restricted ? "lock" : "shield"}
-            size={18}
-          />
-          <strong>
-            {state.demo
-              ? "Estás no modo DEMO."
-              : state.restricted
-                ? "A tua conta necessita de acompanhamento."
-                : state.active
-                  ? "Estado confirmado pela plataforma."
-                  : "Vamos preparar a tua operação."}
-          </strong>
-          <span>
-            {state.demo
-              ? "Os exemplos abaixo são sintéticos e não permitem operações reais."
-              : state.restricted
-                ? "Consulta o suporte para conhecer os próximos passos."
-                : state.active
-                  ? "As licenças ativas estão disponíveis no painel. O processamento de clientes está em preparação."
-                  : "A ativação depende da confirmação financeira e das validações aplicáveis."}
-          </span>
-        </span>
-        <Badge
-          tone={
-            state.demo
-              ? "demo"
-              : state.restricted
-                ? "danger"
-                : state.active
-                  ? "success"
-                  : "warning"
-          }
-        >
-          {state.label}
-        </Badge>
-      </div>
-      <div className="metric-grid">
         <Card>
           <span className="metric-label">
             <Icon name="layers" />
@@ -154,217 +114,222 @@ export default function DashboardPage() {
                 : "Confirmadas pela plataforma"}
           </small>
         </Card>
-        <Card>
-          <span className="metric-label">
-            <Icon name="chart" />
-            Processamento
-          </span>
-          <strong className="metric-status">
-            {state.demo ? "Simulado" : "Indisponível"}
-          </strong>
-          <small>
-            {state.demo
-              ? "Sem transações reais"
-              : "Processamento de clientes em preparação"}
-          </small>
-        </Card>
-        <Card>
-          <span className="metric-label">
-            <Icon name="shield" />
-            Estado da conta
-          </span>
-          <strong
-            className={`metric-status ${state.restricted ? "text-danger" : ""}`}
-          >
-            {state.label}
-          </strong>
-          <small>
-            {state.demo
-              ? "Explora antes de decidir"
-              : state.active
-                ? "Conta validada"
-                : "Acompanha a tua ativação"}
-          </small>
-        </Card>
-        <Card>
-          <span className="metric-label">
-            <Icon name="check" />
-            Onboarding
-          </span>
-          <strong className="metric-status">
-            {state.demo
-              ? "Explorar"
-              : state.active
-                ? "Conta ativa"
-                : "Em acompanhamento"}
-          </strong>
-          <small>
-            {emailConfirmed
-              ? "Email confirmado"
-              : "Consulta os próximos passos"}
-          </small>
-        </Card>
-      </div>
-      <div className="dashboard-primary-grid">
-        {state.demo ? (
-          <OperationChart />
-        ) : (
-          <Card title="Visão operacional" action={<Badge>Dados reais</Badge>}>
-            <EmptyState title="As tuas operações, com contexto." icon="chart">
-              {state.restricted
-                ? "Os indicadores operacionais estão indisponíveis para esta conta."
-                : "As métricas e filtros de período ficarão disponíveis quando existir uma fonte operacional integrada. Não apresentamos estimativas como dados reais."}
-            </EmptyState>
-            <Link className="text-link" href="/dashboard/payments">
-              Consultar pagamentos
-              <Icon name="arrow" size={15} />
-            </Link>
-          </Card>
-        )}
-        <Card
-          className="next-steps-card"
-          title="Próximos passos"
-          action={
-            <span className="muted">
-              {emailConfirmed ? "Email confirmado" : "A tua jornada"}
-            </span>
-          }
-        >
-          <div className="journey-status">
-            <Icon name="shield" size={18} />
-            <span>
-              {state.active ? "Conta validada" : "Acompanhamento por etapas"}
-            </span>
-          </div>
-          <p className="progress-caption">
-            {emailConfirmed
-              ? "Primeiro passo confirmado. As restantes validações são acompanhadas pela equipa."
-              : "O progresso detalhado será disponibilizado após validação."}
-          </p>
-          <ul className="next-step-list">
-            <li>
-              <span className={emailConfirmed ? "step-done" : "step-open"}>
-                <Icon name={emailConfirmed ? "check" : "mail"} size={14} />
-              </span>
-              <span>
-                {emailConfirmed ? "Email confirmado" : "Confirma o teu email"}
-              </span>
-            </li>
-            <li>
-              <Link href="/dashboard/onboarding">
-                <span className="step-open">
-                  <Icon name="shield" size={14} />
-                </span>
-                {state.restricted
-                  ? "Consultar acompanhamento"
-                  : "Completar o onboarding"}
-                <Icon name="chevron" size={14} />
-              </Link>
-            </li>
-            <li>
-              <Link href="/dashboard/licenses">
-                <span className="step-open">
-                  <Icon name="layers" size={14} />
-                </span>
-                {state.active
-                  ? "Gerir as tuas licenças"
-                  : "Acompanhar as licenças"}
-                <Icon name="chevron" size={14} />
-              </Link>
-            </li>
-          </ul>
-          <div className="next-step-note">
-            <Icon name="lock" size={16} />
-            <span>
-              Uma licença ativa não substitui as permissões de processamento da
-              conta.
-            </span>
-          </div>
-        </Card>
-      </div>
-      <section className="quick-actions">
-        <h2>Ações rápidas</h2>
-        <div>
-          {[
-            ["/dashboard/reservations", "layers", "Explorar licenças"],
-            ["/dashboard/licenses", "wallet", "Ver licenças"],
-            ["/dashboard/api-keys", "code", "Chaves API"],
-            ["/dashboard/developers", "book", "Documentação API"],
-            ["/dashboard/support", "support", "Abrir suporte"],
-          ].map(([href, icon, label], i) => (
-            <Link
-              key={href}
-              className={`btn ${i === 0 && !state.restricted ? "btn-primary" : "btn-light"}`}
-              href={href}
-            >
-              <Icon name={icon} size={21} />
+        {[
+          ["chart", "Volume (30 dias)", "742 928,31 €", "+18,4% · DEMO"],
+          ["shield", "Taxa de sucesso", "99,7%", "+0,2 p.p. · DEMO"],
+          [
+            "clock",
+            "Liberações previstas",
+            "128 540,26 €",
+            "Próximos 7 dias · DEMO",
+          ],
+        ].map(([icon, label, example, detail]) => (
+          <Card key={label}>
+            <span className="metric-label">
+              <Icon name={icon} />
               {label}
-            </Link>
-          ))}
-        </div>
-      </section>
-      <div className="dashboard-secondary-grid">
-        <Card
-          title="Últimos eventos"
-          action={
-            <Badge tone={state.demo ? "demo" : "neutral"}>
-              {state.demo ? "DEMO" : "Licenças"}
-            </Badge>
-          }
-        >
-          {state.demo ? (
-            <ol className="activity-timeline">
-              {[
-                [
-                  "Licença de exemplo ativada",
-                  "Referência DEMO-LIC-001 · Simulação",
-                ],
-                [
-                  "Perfil de demonstração preparado",
-                  "Um espaço seguro para conhecer a plataforma",
-                ],
-                [
-                  "Jornada de onboarding",
-                  "Explora cada etapa antes de começar",
-                ],
-              ].map(([title, detail], i) => (
-                <li key={title}>
-                  <i className={i === 1 ? "blue" : ""} />
-                  <div>
-                    <strong>{title}</strong>
-                    <p>{detail}</p>
-                  </div>
-                  <span>Exemplo</span>
+            </span>
+            <strong className="metric-status">
+              {state.demo ? example : "Indisponível"}
+            </strong>
+            <small className={state.demo ? "metric-example" : undefined}>
+              {state.demo ? detail : "Dados operacionais indisponíveis"}
+            </small>
+          </Card>
+        ))}
+      </div>
+      <div className="overview-layout">
+        <div className="overview-main">
+          <div className="dashboard-primary-grid">
+            <Card
+              className="next-steps-card"
+              title="Onboarding da conta"
+              action={
+                <span className="muted">
+                  {state.demo
+                    ? "75% · DEMO"
+                    : emailConfirmed
+                      ? "Email confirmado"
+                      : "Em acompanhamento"}
+                </span>
+              }
+            >
+              {state.demo ? (
+                <Progress
+                  value={75}
+                  label="Progresso ilustrativo do onboarding"
+                />
+              ) : (
+                <p className="progress-caption">
+                  {state.active
+                    ? "A tua conta foi validada."
+                    : "Consulta as etapas e confirma os dados necessários à ativação."}
+                </p>
+              )}
+              <ul className="next-step-list">
+                <li>
+                  <span className={emailConfirmed ? "step-done" : "step-open"}>
+                    <Icon name={emailConfirmed ? "check" : "mail"} size={14} />
+                  </span>
+                  <span>
+                    {emailConfirmed
+                      ? "Email confirmado"
+                      : "Confirma o teu email"}
+                  </span>
                 </li>
+                <li>
+                  <Link href="/dashboard/onboarding">
+                    <span className="step-open">
+                      <Icon name="shield" size={14} />
+                    </span>
+                    {state.restricted
+                      ? "Consultar acompanhamento"
+                      : "Completar o onboarding"}
+                    <Icon name="chevron" size={14} />
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/dashboard/licenses">
+                    <span className="step-open">
+                      <Icon name="layers" size={14} />
+                    </span>
+                    {state.active
+                      ? "Gerir as tuas licenças"
+                      : "Acompanhar as licenças"}
+                    <Icon name="chevron" size={14} />
+                  </Link>
+                </li>
+              </ul>
+            </Card>
+            <Card
+              className={`account-notice overview-account ${state.restricted ? "notice-restricted" : ""}`}
+              title="Estado da conta"
+            >
+              <Badge
+                tone={
+                  state.demo
+                    ? "demo"
+                    : state.restricted
+                      ? "danger"
+                      : state.active
+                        ? "success"
+                        : "warning"
+                }
+              >
+                <Icon name={state.restricted ? "lock" : "check"} size={15} />
+                {state.label}
+              </Badge>
+              <p>
+                {state.demo
+                  ? "Explora o dashboard com dados de exemplo antes de ativar a tua conta."
+                  : state.restricted
+                    ? "Consulta o suporte para conhecer os próximos passos."
+                    : state.active
+                      ? "Conta validada. O processamento de clientes está em preparação."
+                      : "A ativação depende da confirmação financeira e das validações aplicáveis."}
+              </p>
+            </Card>
+          </div>
+          <section className="quick-actions">
+            <h2>Ações rápidas</h2>
+            <div>
+              {[
+                ["/dashboard/reservations", "layers", "Explorar licenças"],
+                ["/dashboard/api-keys", "code", "Gerir chaves API"],
+                ["/dashboard/destinations", "wallet", "Configurar destinos"],
+                ["/dashboard/payments", "chart", "Consultar pagamentos"],
+              ].map(([href, icon, label], i) => (
+                <Link
+                  key={href}
+                  className={`btn ${i === 0 && !state.restricted ? "btn-primary" : "btn-light"}`}
+                  href={href}
+                >
+                  <Icon name={icon} size={21} />
+                  {label}
+                </Link>
               ))}
-            </ol>
-          ) : licenseError ? (
-            <ErrorState retry={refresh}>{licenseError}</ErrorState>
-          ) : rows.some((l) => l.activated_at) ? (
-            <ol className="activity-timeline">
-              {rows
-                .filter((l) => l.activated_at)
-                .slice(0, 3)
-                .map((l) => (
-                  <li key={l.id}>
-                    <i />
-                    <div>
-                      <strong>Licença ativada</strong>
-                      <p>{l.public_code}</p>
-                    </div>
-                    <time>
-                      {new Date(l.activated_at!).toLocaleDateString("pt-PT")}
-                    </time>
-                  </li>
-                ))}
-            </ol>
-          ) : (
-            <EmptyState title="A tua atividade começa aqui." icon="clock">
-              Os eventos de ativação aparecerão quando forem confirmados pela
-              plataforma.
-            </EmptyState>
-          )}
-        </Card>
+            </div>
+          </section>
+          <div className="dashboard-secondary-grid">
+            <Card
+              title="Últimas atividades"
+              action={
+                <Badge tone={state.demo ? "demo" : "neutral"}>
+                  {state.demo ? "DEMO" : "Licenças"}
+                </Badge>
+              }
+            >
+              {state.demo ? (
+                <ol className="activity-timeline">
+                  {[
+                    [
+                      "Licença de exemplo ativada",
+                      "Referência DEMO-LIC-001 · Simulação",
+                    ],
+                    [
+                      "Perfil de demonstração preparado",
+                      "Um espaço seguro para conhecer a plataforma",
+                    ],
+                    [
+                      "Jornada de onboarding",
+                      "Explora cada etapa antes de começar",
+                    ],
+                  ].map(([title, detail], i) => (
+                    <li key={title}>
+                      <i className={i === 1 ? "blue" : ""} />
+                      <div>
+                        <strong>{title}</strong>
+                        <p>{detail}</p>
+                      </div>
+                      <span>Exemplo</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : licenseError ? (
+                <ErrorState retry={refresh}>{licenseError}</ErrorState>
+              ) : rows.some((l) => l.activated_at) ? (
+                <ol className="activity-timeline">
+                  {rows
+                    .filter((l) => l.activated_at)
+                    .slice(0, 3)
+                    .map((l) => (
+                      <li key={l.id}>
+                        <i />
+                        <div>
+                          <strong>Licença ativada</strong>
+                          <p>{l.public_code}</p>
+                        </div>
+                        <time>
+                          {new Date(l.activated_at!).toLocaleDateString(
+                            "pt-PT",
+                          )}
+                        </time>
+                      </li>
+                    ))}
+                </ol>
+              ) : (
+                <EmptyState title="A tua atividade começa aqui." icon="clock">
+                  Os eventos de ativação aparecerão quando forem confirmados
+                  pela plataforma.
+                </EmptyState>
+              )}
+            </Card>
+            {state.demo ? (
+              <OperationChart />
+            ) : (
+              <Card title="Operação (30 dias)" className="overview-operation">
+                <EmptyState title="Indicadores indisponíveis." icon="chart">
+                  {state.restricted
+                    ? "Os indicadores operacionais estão indisponíveis para esta conta."
+                    : "Os indicadores serão apresentados quando estiverem disponíveis na plataforma."}
+                </EmptyState>
+              </Card>
+            )}
+          </div>
+        </div>
+        <CopilotOverview />
+      </div>
+      <div className="overview-licenses">
         <Card
           title="As tuas licenças"
           action={

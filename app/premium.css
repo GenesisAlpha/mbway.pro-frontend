@@ -222,16 +222,6 @@
   padding: 65px 0 100px;
   pointer-events: none;
 }
-.auth-editorial-copy .auth-tag {
-  display: inline-block;
-  border: 1px solid #40baa940;
-  color: #dcfff6;
-  background: #0a5b5066;
-  border-radius: 6px;
-  padding: 5px 9px;
-  font-size: 12px;
-  font-weight: 600;
-}
 .auth-editorial-copy h1 {
   font-size: clamp(38px, 3.8vw, 64px);
   font-weight: 650;
@@ -275,136 +265,6 @@
   background: linear-gradient(135deg, #0c4e51aa, #062b36aa);
   color: #a3ffdf;
 }
-.auth-scene-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 10px;
-  color: #9ebec0;
-  z-index: 3;
-  position: relative;
-  letter-spacing: 0.2px;
-}
-.auth-scene-footer > span:first-child {
-  font-size: 9px;
-  letter-spacing: 2px;
-  font-weight: 700;
-}
-.tech-landscape {
-  position: absolute;
-  inset: 0 -18% 0 0;
-  z-index: -1;
-  overflow: hidden;
-  border-radius: 20px;
-  pointer-events: none;
-}
-.digital-globe {
-  position: absolute;
-  width: 88%;
-  height: 110%;
-  right: -8%;
-  bottom: -7%;
-  opacity: 0.92;
-}
-.globe-lattice {
-  transform-origin: 510px 385px;
-  animation: globe-orbit 80s linear infinite;
-}
-.mesh-wave {
-  animation: mesh-drift 18s ease-in-out infinite alternate;
-}
-.light-current {
-  animation: brand-breathe 7s ease-in-out infinite;
-}
-.glass-emblem {
-  position: absolute;
-  right: 15%;
-  top: 49%;
-  width: 180px;
-  height: 225px;
-  border: 1px solid #8efae8a0;
-  border-radius: 22px;
-  background: linear-gradient(125deg, #befff520, #54e2cc0d 35%, #004c6270 70%);
-  box-shadow:
-    inset 2px 2px 9px #bdfff57a,
-    inset -2px -3px 7px #30ffe9aa,
-    0 35px 80px #000e1e80,
-    0 0 28px #25ebc733;
-  transform: rotate(15deg) skewY(-6deg);
-  backdrop-filter: blur(9px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  animation: glass-float 10s ease-in-out infinite;
-}
-.glass-emblem .mb-symbol {
-  width: 105px;
-  height: 90px;
-  filter: drop-shadow(0 12px 7px #001e3059);
-}
-.glass-emblem > span {
-  font-size: 9px;
-  letter-spacing: 3px;
-  margin-top: 18px;
-  color: #c4f8ed;
-}
-.glass-emblem i {
-  position: absolute;
-  bottom: 8px;
-  height: 1px;
-  width: 70%;
-  background: #a2ffec;
-  box-shadow: 0 0 14px 3px #55ffdf;
-}
-.landscape-register .glass-emblem {
-  top: 29%;
-  right: 13%;
-  width: 135px;
-  height: 165px;
-}
-.landscape-register .glass-emblem .mb-symbol {
-  width: 76px;
-}
-.activation-steps {
-  position: absolute;
-  right: 10%;
-  top: 58%;
-  width: 250px;
-  height: 230px;
-  transform: rotate(-13deg);
-}
-.activation-steps > i {
-  position: absolute;
-  display: block;
-  width: 150px;
-  height: 50px;
-  background: linear-gradient(155deg, #32e6cb77, #005d64);
-  border: 1px solid #7fffe3;
-  border-radius: 8px;
-  box-shadow: 0 2px 15px #19f6cf66;
-  transform: skewY(-15deg);
-}
-.activation-steps > i:nth-child(1) {
-  bottom: 0;
-  left: 0;
-}
-.activation-steps > i:nth-child(2) {
-  bottom: 60px;
-  left: 40px;
-}
-.activation-steps > i:nth-child(3) {
-  bottom: 120px;
-  left: 80px;
-}
-.activation-steps > div {
-  position: absolute;
-  right: 10px;
-  top: -20px;
-  color: #9cffde;
-  filter: drop-shadow(0 0 12px #10d8b4);
-  animation: glass-float 9s ease-in-out infinite;
-}
 .premium-auth .auth-main {
   position: relative;
   z-index: 5;
@@ -444,9 +304,6 @@
   line-height: 1.6;
   margin-bottom: 28px;
   color: var(--p-muted);
-}
-.mobile-auth-brand {
-  display: none !important;
 }
 .premium-auth .field {
   margin-bottom: 19px;
@@ -699,48 +556,6 @@
   background: #ddf8ef;
   color: #00785e;
   margin: 24px auto;
-}
-.seasonal-horizon {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-  overflow: hidden;
-}
-.seasonal-horizon span {
-  position: absolute;
-  top: 9%;
-  right: 15%;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffecb9;
-  box-shadow:
-    0 0 30px 12px #e5c98940,
-    0 0 5px 2px #fff4cd;
-  animation: brand-breathe 6s ease infinite;
-}
-.seasonal-horizon i {
-  position: absolute;
-  right: 2%;
-  top: 19%;
-  width: 10px;
-  height: 10px;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #ffe9ac, #b59e57);
-  opacity: 0.7;
-}
-.seasonal-horizon i:last-child {
-  right: 5%;
-  top: 23%;
-  width: 4px;
-  height: 4px;
-}
-.premium-atmosphere[data-intensity="subtle"] .seasonal-horizon i {
-  display: none;
-}
-.premium-atmosphere[data-intensity="festive"] .seasonal-horizon span {
-  box-shadow: 0 0 40px 20px #e5c98950;
 }
 .premium-atmosphere.is-paused * {
   animation-play-state: paused !important;
@@ -1896,21 +1711,6 @@
     filter: brightness(1.15);
   }
 }
-@keyframes globe-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes mesh-drift {
-  to {
-    transform: translateY(18px);
-  }
-}
-@keyframes glass-float {
-  50% {
-    translate: 0 -13px;
-  }
-}
 @keyframes panel-enter {
   from {
     opacity: 0;
@@ -1943,15 +1743,6 @@
   .auth-value-list {
     font-size: 15px;
     gap: 20px;
-  }
-  .glass-emblem {
-    width: 225px;
-    height: 280px;
-    right: 16%;
-  }
-  .glass-emblem .mb-symbol {
-    width: 135px;
-    height: 116px;
   }
   .premium-auth .auth-main {
     min-height: 750px;
@@ -2006,19 +1797,8 @@
   .auth-value-list {
     font-size: 11px;
   }
-  .glass-emblem {
-    right: 9%;
-    top: 57%;
-    width: 140px;
-    height: 180px;
-    opacity: 0.8;
-  }
   .auth-editorial-copy {
     padding: 60px 0 110px;
-  }
-  .auth-scene-footer span:last-child {
-    max-width: 160px;
-    text-align: right;
   }
   .premium-auth .auth-main {
     padding: 38px 30px;
@@ -2174,15 +1954,6 @@
   .auth-editorial-copy p {
     max-width: 220px;
   }
-  .glass-emblem {
-    opacity: 0.5;
-    right: 0;
-    top: 62%;
-  }
-  .digital-globe {
-    width: 110%;
-    right: -34%;
-  }
   .auth-value-list li {
     gap: 8px;
   }
@@ -2235,37 +2006,8 @@
     max-width: 270px;
     margin-bottom: 0;
   }
-  .auth-tag {
-    font-size: 9px !important;
-  }
-  .auth-value-list,
-  .auth-scene-footer {
+  .auth-value-list {
     display: none;
-  }
-  .tech-landscape {
-    inset: 0;
-  }
-  .digital-globe {
-    width: 70%;
-    height: 160%;
-    right: -18%;
-    bottom: -25%;
-  }
-  .glass-emblem {
-    width: 115px;
-    height: 145px;
-    right: 8%;
-    top: 46%;
-    opacity: 0.8;
-  }
-  .glass-emblem .mb-symbol {
-    width: 68px;
-    height: 60px;
-  }
-  .glass-emblem > span {
-    font-size: 6px;
-    letter-spacing: 2px;
-    margin-top: 9px;
   }
   .premium-auth .auth-main {
     min-height: 0;
@@ -2286,26 +2028,6 @@
   }
   .premium-auth .auth-card {
     max-width: 100%;
-  }
-  .landscape-register .glass-emblem {
-    width: 90px;
-    height: 115px;
-    right: 8%;
-    top: 39%;
-  }
-  .landscape-register .glass-emblem .mb-symbol {
-    width: 55px;
-    height: 45px;
-  }
-  .activation-steps {
-    transform: scale(0.55);
-    transform-origin: top right;
-    right: 0;
-    top: 68%;
-  }
-  .premium-atmosphere .seasonal-horizon span {
-    right: 30%;
-    top: 19%;
   }
   body:has(.premium-auth) > .copilot-fab,
   body:has(.premium-auth) .copilot-fab {
@@ -2557,13 +2279,6 @@
   }
   .auth-scene-top .mb-brand {
     font-size: 24px;
-  }
-  .glass-emblem {
-    right: 1%;
-    top: 51%;
-    opacity: 0.6;
-    width: 100px;
-    height: 125px;
   }
   .premium-auth .auth-main {
     padding: 30px 24px 95px;
