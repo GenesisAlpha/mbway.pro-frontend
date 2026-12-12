@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 try {
   const { chromium } = require("playwright");
   const output = "public-landing-evidence";
-  const url = process.env.MBPRO_VISUAL_BASE_URL ?? "https://mbway.pro/";
+  const url = process.env.MBPRO_VISUAL_BASE_URL ?? "https://app.mbway.pro/";
   const executablePath = process.env.MBPRO_CHROME_EXECUTABLE;
   await mkdir(output, { recursive: true });
   const browser = await chromium.launch(
@@ -37,6 +37,13 @@ try {
       assert.match(background, /rgb\(244, 251, 249\)/, "Fundo claro ausente");
       assert.ok(chartHeight >= 20, "Gráfico DEMO sem altura");
       assert.ok(width <= viewport.width, `Overflow em ${name}`);
+      const christmas = page.locator('.public-landing[data-season="christmas"]');
+      if (name === "mobile" && (await christmas.count())) {
+        const backgroundPosition = await hero.evaluate(
+          element => getComputedStyle(element, "::before").backgroundPosition,
+        );
+        assert.equal(backgroundPosition, "50% 50%, 50% 50%");
+      }
       await page.screenshot({ path: `${output}/${name}.png` });
       console.log(
         `::notice::Maquete clara renderizada em ${name} em ${new URL(page.url()).hostname}`,
