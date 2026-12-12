@@ -23,6 +23,7 @@ test.beforeEach(async ({ page }) => {
   );
 });
 const sizes = {
+  maquete: { width: 1672, height: 941 },
   desktop1920: { width: 1920, height: 1080 },
   desktop1440: { width: 1440, height: 900 },
   desktop1280: { width: 1280, height: 720 },
@@ -38,11 +39,32 @@ for (const [name, viewport] of Object.entries(sizes))
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Prepara o teu negócio",
+      "Rotas de pagamento, licenças",
     );
     await expect(
-      page.locator('[data-landing="design-003"] .product-preview'),
+      page.locator('[data-landing="maquete-clara"] .preview-dashboard'),
     ).toBeVisible();
+    const order = await page
+      .locator(
+        ".landing-body > :is(.copilot-strip, .payment-section, .onboarding-strip)",
+      )
+      .evaluateAll((elements) => elements.map((element) => element.className));
+    expect(order).toEqual([
+      "copilot-strip",
+      "payment-section",
+      "onboarding-strip",
+    ]);
+    if (name === "maquete") {
+      const frame = await page.locator(".preview-dashboard").boundingBox();
+      const copy = await page.locator(".hero-copy").boundingBox();
+      expect(frame.x).toBeGreaterThan(copy.x + copy.width);
+      expect(
+        await page
+          .locator(".preview-dashboard")
+          .evaluate((frame) => getComputedStyle(frame).transform),
+      ).not.toBe("none");
+      await expect(page.locator(".assurances")).toBeInViewport();
+    }
     await expect(
       page.getByText("Os planos estarão disponíveis em breve."),
     ).toBeVisible();

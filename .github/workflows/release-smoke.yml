@@ -37,8 +37,11 @@ jobs:
         env:
           NODE_PATH: ${{ runner.temp }}/mbpro-browser/node_modules
         run: |
-          npm install --prefix "${{ runner.temp }}/mbpro-browser" --no-audit --no-fund playwright@1.58.2
-          "${{ runner.temp }}/mbpro-browser/node_modules/.bin/playwright" install chromium
+          mkdir -p "${{ runner.temp }}/mbpro-browser"
+          if ! npm install --prefix "${{ runner.temp }}/mbpro-browser" --no-audit --no-fund playwright@1.66.0; then
+            echo "::error::Falhou a instalação do Playwright para a captura pública."
+            exit 1
+          fi
           node scripts/capture-public-landing.mjs
       - name: Upload desktop and mobile captures
         if: matrix.target == 'frontend' && github.event_name != 'pull_request'

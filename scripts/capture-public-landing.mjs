@@ -2,44 +2,53 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-const { chromium } = createRequire(import.meta.url)("playwright");
-const output = "public-landing-evidence";
-await mkdir(output, { recursive: true });
-const browser = await chromium.launch();
+const require = createRequire(import.meta.url);
 try {
-  for (const [name, viewport] of Object.entries({
-    desktop: { width: 1440, height: 900 },
-    mobile: { width: 390, height: 844 },
-  })) {
-    const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
-    const response = await page.goto("https://mbway.pro/", {
-      waitUntil: "domcontentloaded",
-    });
-    assert.ok(response?.ok(), `Homepage pública: HTTP ${response?.status()}`);
-    const hero = page.locator('[data-landing="design-003"]');
-    await hero
-      .getByRole("heading", { name: /Prepara o teu negócio/ })
-      .waitFor();
-    await hero.locator(".product-preview-shell").waitFor();
-    await page.evaluate(() => document.fonts.ready);
-    const background = await hero.evaluate(
-      (element) => getComputedStyle(element).backgroundImage,
-    );
-    assert.match(
-      background,
-      /rgb\(8, 31, 42\)/,
-      "A composição navy não foi aplicada",
-    );
-    const width = await page.evaluate(
-      () => document.documentElement.scrollWidth,
-    );
-    assert.ok(width <= viewport.width, `Overflow em ${name}`);
-    await page.screenshot({ path: `${output}/${name}.png`, fullPage: true });
-    console.log(
-      `::notice::Homepage DESIGN-003 renderizada em ${name}, ${new URL(page.url()).hostname}`,
-    );
-    await page.close();
+  const { chromium } = require("playwright");
+  const output = "public-landing-evidence";
+  const url = process.env.MBPRO_VISUAL_BASE_URL ?? "https://mbway.pro/";
+  const executablePath = process.env.MBPRO_CHROME_EXECUTABLE;
+  await mkdir(output, { recursive: true });
+  const browser = await chromium.launch(
+    executablePath ? { executablePath } : { channel: "chrome" },
+  );
+  try {
+    for (const [name, viewport] of Object.entries({
+      maquete: { width: 1672, height: 941 },
+      mobile: { width: 390, height: 844 },
+    })) {
+      const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+      const response = await page.goto(url, { waitUntil: "domcontentloaded" });
+      assert.ok(response?.ok(), `Homepage: HTTP ${response?.status()}`);
+      const hero = page.locator('[data-landing="maquete-clara"]');
+      await hero
+        .getByRole("heading", { name: /Rotas de pagamento, licenças/ })
+        .waitFor();
+      await hero.locator(".preview-dashboard").waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      const { background, chartHeight, width } = await page.evaluate(() => ({
+        background: getComputedStyle(document.querySelector(".landing-hero"))
+          .backgroundImage,
+        chartHeight: document
+          .querySelector(".preview-chart .chart-bars")
+          .getBoundingClientRect().height,
+        width: document.documentElement.scrollWidth,
+      }));
+      assert.match(background, /rgb\(244, 251, 249\)/, "Fundo claro ausente");
+      assert.ok(chartHeight >= 20, "Gráfico DEMO sem altura");
+      assert.ok(width <= viewport.width, `Overflow em ${name}`);
+      await page.screenshot({ path: `${output}/${name}.png` });
+      console.log(
+        `::notice::Maquete clara renderizada em ${name} em ${new URL(page.url()).hostname}`,
+      );
+      await page.close();
+    }
+  } finally {
+    await browser.close();
   }
-} finally {
-  await browser.close();
+} catch (error) {
+  console.error(
+    `::error::${error.message.replaceAll("%", "%25").replaceAll("\n", "%0A").replaceAll("\r", "%0D")}`,
+  );
+  process.exitCode = 1;
 }
