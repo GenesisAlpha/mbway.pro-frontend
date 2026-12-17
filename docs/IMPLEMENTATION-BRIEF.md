@@ -34,13 +34,13 @@ Collect progressively:
 - selected tier and quantity
 Do not ask for sensitive documents until required by the approved onboarding process.
 
-## Reservation checkout and payment methods
-- Catalog and reservation price remain in EUR.
-- PIX: MisticPay adapter, BRL only. Obtain fresh server-side FX quote, store source/rate/timestamp/expiry and require confirmation of exact BRL amount. Show QR and copy/paste instructions returned by backend. Confirm through verified webhook and server-side transaction status; never trust browser redirect.
-- Crypto and IBAN: show “Request instructions via WebChat”. The team provides instructions. Customer sends payment proof; the proof creates a manual review case and does not mark the reservation paid. Only an authorised human may confirm receipt of funds.
-- Display estimated onboarding as approximately 30 minutes after the team confirms receipt of funds. It is an estimate, not a guaranteed SLA.
-- PIX payment confirmation can be immediate when provider confirms it; merchant activation remains subject to any outstanding compliance and operational review.
-- If FX quote expires, refresh and ask for confirmation again.
+## Reservation checkout and payment methods (manual billing release)
+- Catalog and license price remain in EUR. The cart supports multiple licenses and repeated tiers.
+- New license purchases use only finance-approved fixed payment destinations returned by the backend. Supported rails: PIX BRL, IBAN EUR/GBP, USDT (Ethereum, TRON or Solana), and BTC (Bitcoin). Availability is server-controlled; unverified or expired rails must not be displayed.
+- Do not require MisticPay credentials for new license purchases. Legacy provider reconciliation remains isolated from manual payment review.
+- The server fixes the destination, network, exact amount, currency, exchange rate and unique order reference at creation. Do not invent payment details or use a fallback wallet.
+- The buyer can declare payment with the transfer/transaction reference. This only submits the order for review. Finance must independently verify receipt, exact amount, currency, destination and network before approving; compliance/operational gates remain separate.
+- A missing or unverified fixed destination is a release blocker for that rail. Payment data stays in the private server configuration, never hardcoded in the frontend.
 
 ## Demo dashboard
 Use realistic synthetic records with a persistent DEMO label. Disable live payment actions, production API key creation, payouts and routing changes. Never mix demo records with production data.
