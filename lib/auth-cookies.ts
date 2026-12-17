@@ -29,8 +29,7 @@ export function clearSessionCookies(response: NextResponse): void {
 }
 
 export function backendUrl(): string {
-  const value = process.env.MBWAY_BACKEND_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "");
-  if (!value) throw new Error("MBWAY_BACKEND_URL is not configured.");
+  const value = process.env.MBWAY_BACKEND_URL?.trim() || (process.env.NODE_ENV === "development" ? "http://localhost:4000" : "https://api.mbway.pro");
   return value.replace(/\/$/, "");
 }
 
